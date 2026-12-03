@@ -41,6 +41,30 @@ def get_existing_ritmos(file_name):
         return {}
 
 
+def get_existing_videos(file_name):
+    try:
+        with open(file_name, 'r', encoding='utf-8') as file:
+            data = json.load(file)
+            return data if isinstance(data, list) else []
+    except FileNotFoundError:
+        return []
+    except Exception as e:
+        logger.error(f"Erro ao carregar {file_name}: {e}")
+        return []
+
+
+def should_update_catalog(new_videos, total_expected, existing_videos_file):
+    """Evita sobrescrever o catálogo completo quando a extração falha ou vem menor."""
+    if not new_videos or total_expected <= 0:
+        return False, "nenhum vídeo válido extraído"
+    if len(new_videos) < total_expected:
+        return False, f"extração parcial ({len(new_videos)}/{total_expected})"
+    existing = get_existing_videos(existing_videos_file)
+    if existing and len(new_videos) < len(existing):
+        return False, f"redução inesperada ({len(new_videos)} < {len(existing)} atuais)"
+    return True, "ok"
+
+
 def fetch_videos_data(playlist_url, file_name):
     is_encaixe = 'Encaixe' in file_name
     print("DEBUG: Arquivo de cookies existe?", os.path.exists('private/cookies.txt'))
@@ -155,32 +179,35 @@ def main():
     tz_manaus = pytz.timezone('America/Manaus')
     start_time = datetime.now(tz_manaus)
     status = "incompleto"
+    videos_normal, total_normal = [], 0
     videos_encaixe, total_encaixe = [], 0
     try:
         logger.info("Iniciando atualização de vídeos normais")
         playlist_normal = load_playlist_url('Link Playlist Aulas Músicas.txt')
         if playlist_normal:
             videos_normal, total_normal = fetch_videos_data(playlist_normal, 'Link Playlist Aulas Músicas.txt')
-            if videos_normal:
+            ok_normal, motivo_normal = should_update_catalog(videos_normal, total_normal, 'videos.json')
+            if ok_normal:
                 ritmos_normal = get_existing_ritmos('ritmos.json')
                 update_json(videos_normal, 'videos.json', ritmos_normal, 'ritmos.json')
                 logger.info(f"Arquivo videos.json gerado: {os.path.exists('videos.json')}")
                 logger.info(f"Arquivo ritmos.json gerado: {os.path.exists('ritmos.json')}")
             else:
-                logger.warning("Nenhum vídeo normal encontrado, continuando...")
+                logger.warning(f"Atualização de videos.json bloqueada ({motivo_normal}); mantendo arquivo atual.")
         else:
             logger.warning("URL da playlist normal não encontrada, continuando...")        
         logger.info("Iniciando atualização de vídeos encaixe")
         playlist_encaixe = load_playlist_url('Link Playlist Encaixe.txt')
         if playlist_encaixe:
             videos_encaixe, total_encaixe = fetch_videos_data(playlist_encaixe, 'Link Playlist Encaixe.txt')
-            if videos_encaixe:
+            ok_encaixe, motivo_encaixe = should_update_catalog(videos_encaixe, total_encaixe, 'videos_encaixe.json')
+            if ok_encaixe:
                 ritmos_encaixe = get_existing_ritmos('ritmos_encaixe.json')
                 update_json(videos_encaixe, 'videos_encaixe.json', ritmos_encaixe, 'ritmos_encaixe.json')
                 logger.info(f"Arquivo videos_encaixe.json gerado: {os.path.exists('videos_encaixe.json')}")
                 logger.info(f"Arquivo ritmos_encaixe.json gerado: {os.path.exists('ritmos_encaixe.json')}")
             else:
-                logger.warning("Nenhum vídeo encaixe encontrado, continuando...")
+                logger.warning(f"Atualização de videos_encaixe.json bloqueada ({motivo_encaixe}); mantendo arquivo atual.")
         else:
             logger.warning("URL da playlist encaixe não encontrada, continuando...")
 
@@ -210,8 +237,14 @@ def main():
         total_disponiveis = total_normal + total_encaixe
         logger.info(f"Total de vídeos extraídos no total: {total_extraidos} de {total_disponiveis} ({total_extraidos}/{total_disponiveis})")
 
-        with open('execution_log.json', 'w', encoding='utf-8') as f:
-            json.dump(log_data, f, ensure_ascii=False, indent=4)
+        if status == "concluído":
+            with open('execution_log.json', 'w', encoding='utf-8') as f:
+                json.dump(log_data, f, ensure_ascii=False, indent=4)
+        else:
+            logger.error("Execução incompleta: mantendo execution_log.json e catálogos intactos.")
+
+    if status != "concluído":
+        sys.exit(1)
 
 if __name__ == "__main__":
     main()

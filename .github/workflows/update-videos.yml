@@ -90,6 +90,10 @@ jobs:
       
       - name: Commit and push changes
         run: |
+          if ! grep -q '"status": "concluído"' execution_log.json; then
+            echo "Atualização incompleta — commit/push abortados para proteger os JSONs."
+            exit 1
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           [ -f videos.json ] && git add videos.json || echo "videos.json não encontrado"
