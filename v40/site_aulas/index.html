@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Repertório & Músicas • V40+</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://www.youtube.com/iframe_api"></script>
+</head>
+
+<body>
+  <!-- Top App Header Fixo Transparente com Título da Aba Músicas -->
+  <header class="app-header">
+    <div class="header-brand" onclick="voltarParaInicio()">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#06b6d4" stroke-width="2.2" class="header-logo-svg">
+        <path d="M9 18V5l12-2v13"></path>
+        <circle cx="6" cy="18" r="3"></circle>
+        <circle cx="18" cy="16" r="3"></circle>
+      </svg>
+    </div>
+  </header>
+
+  <!-- Container Principal -->
+  <main class="container">
+    <div id="update-error" style="display: none; position: fixed; top: 10px; right: 10px; background: rgba(239, 68, 68, 0.9); color: white; padding: 6px 12px; border-radius: 8px; font-size: 13px; z-index: 1000;">
+      Aviso: atualização incompleta
+    </div>
+
+    <!-- Hero / Título da Seção -->
+    <section class="page-hero">
+      <h1 class="page-hero-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="hero-title-icon">
+          <path d="M9 18V5l12-2v13"></path>
+          <circle cx="6" cy="18" r="3"></circle>
+          <circle cx="18" cy="16" r="3"></circle>
+        </svg>
+        <span>Músicas Cifradas</span>
+      </h1>
+      
+      <div class="page-hero-actions">
+        <button type="button" class="hero-btn yt-btn" onclick="abrirYoutube()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+          <span>Canal do YouTube</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Barra de Pesquisa de Músicas -->
+    <div class="search-bar">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#06b6d4" stroke-width="2.2" style="flex-shrink: 0;"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+      <input type="search" id="search" placeholder="Pesquisar música ou artista..." autocomplete="off">
+      <button type="button" id="searchBtn" onclick="searchVideos()" disabled>Pesquisar</button>
+      <button type="button" onclick="resetSearch()" id="resetBtn" style="display:none;">✕ Limpar</button>
+      <button type="button" onclick="scrollToEncaixe()">Encaixe da Voz</button>
+    </div>
+
+    <!-- Dropdown de Sugestões de Pesquisa -->
+    <div class="suggestions" id="suggestions"></div>
+
+    <!-- Filtros por Ritmo -->
+    <div class="rhythm-buttons" id="rhythmButtons"></div>
+
+    <!-- Lista de Vídeos Principais -->
+    <div id="videos"></div>
+
+    <!-- Seção de Aulas de Encaixe da Voz -->
+    <div id="encaixe-videos"></div>
+  </main>
+
+  <!-- Botão Flutuante Voltar ao Topo -->
+  <div class="back-to-top" id="backToTop" onclick="scrollToTop()">▲ Voltar ao topo</div>
+
+  <!-- Barra de Navegação Inferior Fixa (Unificada) -->
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <!-- 1. Início -->
+      <button type="button" class="nav-tab" id="btnNavInicio" onclick="window.location.href='../fechado_geral_protegido_site.html'">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+          <polyline points="9 22 9 12 15 12 15 22"></polyline>
+        </svg>
+        <span class="nav-tab-label">Início</span>
+      </button>
+
+      <!-- 2. Escada 5D -->
+      <button type="button" class="nav-tab" id="btnNavCurso" onclick="window.location.href='../fechado_geral_protegido_site.html?tab=curso'">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M19 3v4h-4v4h-4v4H7v4H3v2h18V3z"></path>
+        </svg>
+        <span class="nav-tab-label">Escada 5D</span>
+      </button>
+
+      <!-- 3. Músicas (Ativo nesta página) -->
+      <button type="button" class="nav-tab active" id="btnNavMusicas" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M9 18V5l12-2v13"></path>
+          <circle cx="6" cy="18" r="3"></circle>
+          <circle cx="18" cy="16" r="3"></circle>
+        </svg>
+        <span class="nav-tab-label">Músicas</span>
+      </button>
+
+      <!-- 4. Desafios -->
+      <button type="button" class="nav-tab" id="btnNavDesafios" onclick="window.location.href='../desafios.html'">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <circle cx="12" cy="12" r="6"></circle>
+          <circle cx="12" cy="12" r="2"></circle>
+        </svg>
+        <span class="nav-tab-label">Desafios</span>
+      </button>
+
+      <!-- 5. Parede da Vitória -->
+      <button type="button" class="nav-tab" id="btnNavVitoria" onclick="window.location.href='../parede_da_vitoria/aluno.html'">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+          <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+          <path d="M4 22h16"></path>
+          <path d="M10 14.66V17c0 .55-.45 1-1 1H7c-.55 0-1-.45-1-1v-2.34"></path>
+          <path d="M14 14.66V17c0 .55.45 1 1 1h2c.55 0 1-.45 1-1v-2.34"></path>
+          <path d="M18 2H6v7a6 6 0 0 0 12 0V2z"></path>
+        </svg>
+        <span class="nav-tab-label">Vitória</span>
+      </button>
+
+      <!-- 6. Outros (Menu Suspenso) -->
+      <button type="button" class="nav-tab" id="btnNavOutros" onclick="openModal('modalOutrosMenu')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <circle cx="12" cy="12" r="1.5"></circle>
+          <circle cx="19" cy="12" r="1.5"></circle>
+          <circle cx="5" cy="12" r="1.5"></circle>
+        </svg>
+        <span class="nav-tab-label">Outros</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Modal Menu Suspenso (Outros Recursos) -->
+  <div id="modalOutrosMenu" class="modal-backdrop" onclick="fecharModalPorFora(event, 'modalOutrosMenu')">
+    <div class="modal-sheet">
+      <div class="modal-handle-bar"></div>
+      <div class="modal-header-row">
+        <h3 class="modal-title">Outros Recursos</h3>
+        <button type="button" class="modal-close-btn" onclick="closeModal('modalOutrosMenu')">✕</button>
+      </div>
+
+      <div class="menu-list">
+        <div class="menu-item" onclick="closeModal('modalOutrosMenu'); openModal('horarios');">
+          <div class="menu-item-left">
+            <div class="menu-item-icon" style="background: rgba(239, 68, 68, 0.15); color: #ef4444;">🎥</div>
+            <span class="menu-item-title">Horários das Videochamadas</span>
+          </div>
+          <span class="menu-item-arrow">➔</span>
+        </div>
+
+        <div class="menu-item" onclick="closeModal('modalOutrosMenu'); openModal('modalGravação');">
+          <div class="menu-item-left">
+            <div class="menu-item-icon" style="background: rgba(16, 185, 129, 0.15); color: #10b981;">📱</div>
+            <span class="menu-item-title">Instruções para Envio de Gravação</span>
+          </div>
+          <span class="menu-item-arrow">➔</span>
+        </div>
+
+        <div class="menu-item" onclick="window.location.href='https://youtube.com/playlist?list=PLQFrIFIh3VvJlQEkcsDMzPn50rOdQYh89&si=gnL5iG7nADlvIUX9'">
+          <div class="menu-item-left">
+            <div class="menu-item-icon" style="background: rgba(239, 68, 68, 0.15); color: #ef4444;">📺</div>
+            <span class="menu-item-title">Gravações das Videochamadas no YouTube</span>
+          </div>
+          <span class="menu-item-arrow">➔</span>
+        </div>
+      </div>
+
+      <!-- Bloco Geral: Nome do Aluno + Botão Deslogar -->
+      <div class="user-session-bar">
+        <div class="user-session-name">
+          <span id="profileStudentName">Aluno Escada 5D</span>
+        </div>
+        <button type="button" class="user-session-logout-btn" onclick="logout()">
+          <span>Deslogar</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Horários Videochamadas -->
+  <div id="horarios" class="modal-backdrop" onclick="fecharModalPorFora(event, 'horarios')">
+    <div class="modal-sheet">
+      <div class="modal-handle-bar"></div>
+      <div class="modal-header-row">
+        <h3 class="modal-title">🎥 Horários das Videochamadas</h3>
+        <button type="button" class="modal-close-btn" onclick="closeModal('horarios')">✕</button>
+      </div>
+      <div style="background: linear-gradient(135deg, rgba(239, 68, 68, 0.15) 0%, rgba(245, 158, 11, 0.15) 100%); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 16px; padding: 20px; text-align: center; margin-bottom: 20px;">
+        <div style="font-size: 1.15rem; font-weight: 800; color: #ffffff; margin-bottom: 6px;">Segunda a Sexta-feira</div>
+        <div style="font-size: 2rem; font-weight: 800; color: #f59e0b;">20h (Horário de Brasília)</div>
+        <p style="font-size: 0.85rem; color: #cbd5e1; margin-top: 8px;">Acesso ao link enviado diretamente no grupo VIP de alunos.</p>
+      </div>
+      <button type="button" class="btn-primary" onclick="closeModal('horarios')">Entendido</button>
+    </div>
+  </div>
+
+  <!-- Modal Envio de Gravação -->
+  <div id="modalGravação" class="modal-backdrop" onclick="fecharModalPorFora(event, 'modalGravação')">
+    <div class="modal-sheet">
+      <div class="modal-handle-bar"></div>
+      <div class="modal-header-row">
+        <h3 class="modal-title">📱 Envio de Gravação</h3>
+        <button type="button" class="modal-close-btn" onclick="closeModal('modalGravação')">✕</button>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px;">
+        <div class="score-rule-item">
+          <div class="score-rule-icon">📹</div>
+          <div class="score-rule-content">
+            <h5>Análise Semanal</h5>
+            <p>Você pode mandar seu vídeo ou áudio para o professor analisar uma vez por semana.</p>
+          </div>
+        </div>
+        <div class="score-rule-item">
+          <div class="score-rule-icon">🎵</div>
+          <div class="score-rule-content">
+            <h5>Até 2 Gravações por Dia</h5>
+            <p>No seu dia de envio você pode mandar no máximo 2 gravações.</p>
+          </div>
+        </div>
+        <div class="score-rule-item">
+          <div class="score-rule-icon">📅</div>
+          <div class="score-rule-content">
+            <h5>Escolha seu Dia Fixo</h5>
+            <p>Escolha qual o melhor dia para você de domingo a quinta-feira.</p>
+          </div>
+        </div>
+      </div>
+      <button type="button" class="btn-primary" onclick="closeModal('modalGravação')">Fechar</button>
+    </div>
+  </div>
+
+  <!-- Scripts de Integração e Navegação -->
+  <script>
+    function voltarParaInicio() {
+      const dentroDeIframe = window.self !== window.top;
+      if (dentroDeIframe) {
+        parent.postMessage('voltar_pagina_geral', '*');
+      } else {
+        // Redireciona para o site principal do curso
+        window.location.href = '../fechado_geral_protegido_site.html';
+      }
+    }
+    const voltarParaCurso = voltarParaInicio;
+
+    function irParaDesafios() {
+      window.location.href = '../desafios.html';
+    }
+
+    function abrirYoutube() {
+      const dentroDeIframe = window.self !== window.top;
+      if (dentroDeIframe) {
+        parent.postMessage('abrir_youtube', '*');
+      } else {
+        window.location.href = 'https://www.youtube.com/@gabrielalmeidaviolao';
+      }
+    }
+
+    function openModal(id) {
+      const modal = document.getElementById(id);
+      if (modal) {
+        modal.classList.add('open', 'active');
+        document.body.style.overflow = 'hidden';
+      }
+    }
+
+    function closeModal(id) {
+      const modal = document.getElementById(id);
+      if (modal) {
+        modal.classList.remove('open', 'active');
+        document.body.style.overflow = '';
+      }
+    }
+
+    function fecharModalPorFora(e, id) {
+      if (e.target && e.target.id === id) {
+        closeModal(id);
+      }
+    }
+
+    function logout() {
+      if (confirm('Deseja realmente sair da sua conta?')) {
+        try {
+          localStorage.removeItem('vd40_cached_student');
+          localStorage.removeItem('vd40_student_name');
+        } catch (e) {}
+        window.location.href = '../fechado_geral_protegido.html?logout=1';
+      }
+    }
+
+    // Carregar nome do aluno salvo se houver
+    document.addEventListener('DOMContentLoaded', () => {
+      try {
+        const savedName = localStorage.getItem('vd40_student_name');
+        if (savedName) {
+          const el = document.getElementById('profileStudentName');
+          if (el) el.textContent = savedName;
+        }
+      } catch (e) {}
+    });
+  </script>
+
+  <!-- Lógica Principal do Catálogo de Músicas -->
+  <script src="common.js"></script>
+  <script>
+    loadRhythmButtons();
+    loadVideos();
+    addSearchEventListener();
+    checkUpdateStatus();
+  </script>
+</body>
+</html>

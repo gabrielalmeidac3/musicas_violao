@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Desafio Sincronia - VD40</title>
+    <link rel="stylesheet" href="fechado_styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background-color: #090d16;
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(6, 182, 212, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 85% 85%, rgba(245, 158, 11, 0.06) 0%, transparent 45%),
+                radial-gradient(circle at 50% 50%, rgba(139, 92, 246, 0.05) 0%, transparent 60%);
+            background-attachment: fixed;
+            font-family: 'Plus Jakarta Sans', 'Segoe UI', sans-serif;
+            color: #ffffff;
+            margin: 0;
+            padding: 20px 14px calc(var(--bottom-bar-height, 68px) + 50px) 14px;
+            min-height: 100vh;
+            box-sizing: border-box;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        #content {
+            width: 100%;
+            max-width: 650px;
+            margin: 20px auto 40px auto;
+            padding: 30px 20px;
+            box-sizing: border-box;
+            background: rgba(30, 30, 35, 0.6);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            text-align: center;
+        }
+
+        .back-btn-container {
+            text-align: left;
+            margin-bottom: 20px;
+        }
+
+        .btn-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #ffffff;
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-back:hover {
+            transform: translateY(-2px);
+            background: linear-gradient(135deg, #34495e, #2c3e50);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .challenge-header {
+            margin-bottom: 30px;
+        }
+
+        .challenge-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin: 10px 0;
+            background: linear-gradient(135deg, #ff9f43 0%, #ff5252 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .challenge-subtitle {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #e2e8f0;
+            margin: 5px 0 12px 0;
+        }
+
+        .challenge-text-minor {
+            font-size: 0.95rem;
+            color: #a0aec0;
+            line-height: 1.5;
+            max-width: 480px;
+            margin: 0 auto;
+        }
+
+        .challenge-card {
+            width: 100%;
+            max-width: 560px;
+            margin: 0 auto 25px auto;
+            padding: 24px;
+            box-sizing: border-box;
+            border-radius: 24px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            box-shadow: inset 0 1px 1px rgba(255,255,255,0.05), 0 10px 30px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .video-label {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: #ffffff;
+            letter-spacing: 0.5px;
+            text-align: left;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .video-label::before {
+            content: '';
+            display: inline-block;
+            width: 5px;
+            height: 18px;
+            background: linear-gradient(to bottom, #ff9f43, #ff5252);
+            border-radius: 3px;
+        }
+
+        .video-wrapper-outer {
+            width: 100%;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: #000;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .video-wrapper {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .video-wrapper img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .video-wrapper:hover img {
+            transform: scale(1.03);
+        }
+
+        .play-button {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 64px;
+            height: 64px;
+            background: rgba(255, 82, 82, 0.9);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 20px rgba(255, 82, 82, 0.4);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 2;
+        }
+
+        .video-wrapper:hover .play-button {
+            background: #ff3838;
+            transform: translate(-50%, -50%) scale(1.1);
+            box-shadow: 0 10px 25px rgba(255, 82, 82, 0.6);
+        }
+
+        .play-button::before {
+            content: '';
+            width: 0;
+            height: 0;
+            border-left: 18px solid white;
+            border-top: 11px solid transparent;
+            border-bottom: 11px solid transparent;
+            margin-left: 5px;
+        }
+
+        .video-wrapper iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+
+        .download-btn-container {
+            margin-top: 5px;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .btn-download {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 12px 22px;
+            font-size: 13.5px;
+            font-weight: 700;
+            color: #34d399;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.16) 0%, rgba(5, 150, 105, 0.08) 100%);
+            border: 1.5px solid rgba(16, 185, 129, 0.45);
+            border-radius: 12px;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+
+        .btn-download:hover {
+            color: #ffffff;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            border-color: #34d399;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(16, 185, 129, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+
+        .btn-download:active {
+            transform: translateY(0);
+        }
+
+        @media (max-width: 600px) {
+            #content {
+                margin: 20px 10px;
+                padding: 20px 15px;
+                border-radius: 20px;
+            }
+
+            .challenge-title {
+                font-size: 1.85rem;
+            }
+
+            .challenge-subtitle {
+                font-size: 1.05rem;
+            }
+
+            .challenge-text-minor {
+                font-size: 0.85rem;
+            }
+
+            .btn-download {
+                width: 100%;
+                box-sizing: border-box;
+                padding: 12px 20px;
+                font-size: 14px;
+            }
+        }
+
+        /* Seção de Colegas e Carrossel */
+        .colaboradores-section {
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .section-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 20px;
+        }
+
+        .desafios-tabs {
+            display: inline-flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            max-width: 100%;
+            gap: 4px;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 4px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .tab-btn {
+            padding: 8px 16px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #a0aec0;
+            background: transparent;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .tab-btn.active {
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .tab-btn.disabled {
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+
+        .badge-em-breve {
+            font-size: 9px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #ff9f43, #ff5252);
+            color: #ffffff;
+            padding: 2px 6px;
+            border-radius: 6px;
+            text-transform: uppercase;
+        }
+
+        .carousel-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 560px;
+            margin: 0 auto;
+        }
+
+        .carousel-track-container {
+            overflow: hidden;
+            width: 100%;
+            border-radius: 20px;
+        }
+
+        .carousel-track {
+            display: flex;
+            transition: transform 0.45s cubic-bezier(0.25, 0.8, 0.25, 1);
+            width: 100%;
+        }
+
+        .carousel-slide {
+            min-width: 100%;
+            box-sizing: border-box;
+            padding: 5px;
+        }
+
+        .slide-card {
+            background: rgba(255, 255, 255, 0.01);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 18px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .slide-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 4px;
+        }
+
+        .student-info {
+            text-align: left;
+        }
+
+        .student-name {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .student-location {
+            font-size: 0.85rem;
+            color: #a0aec0;
+            margin-top: 2px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .student-location svg {
+            color: #ff5252;
+        }
+
+        .carousel-nav-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: rgba(30, 30, 35, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 10;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            padding: 0;
+        }
+
+        .carousel-nav-btn:hover {
+            background: #ff5252;
+            border-color: rgba(255, 82, 82, 0.3);
+            box-shadow: 0 6px 15px rgba(255, 82, 82, 0.4);
+            transform: translateY(-50%) scale(1.05);
+        }
+
+        .carousel-nav-btn.prev {
+            left: -19px;
+        }
+
+        .carousel-nav-btn.next {
+            right: -19px;
+        }
+
+        .carousel-dots {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        .carousel-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            cursor: pointer;
+            padding: 0;
+            transition: all 0.25s ease;
+        }
+
+        .carousel-dot.active {
+            background: #ff5252;
+            width: 20px;
+            border-radius: 4px;
+        }
+
+        @media (max-width: 600px) {
+            .desafios-tabs {
+                width: 100%;
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 6px;
+            }
+            .tab-btn {
+                justify-content: center;
+                padding: 8px 10px;
+                font-size: 12.5px;
+            }
+            .carousel-nav-btn.prev {
+                left: 6px;
+            }
+            .carousel-nav-btn.next {
+                right: 6px;
+            }
+            .slide-card {
+                padding: 10px;
+            }
+            .colaboradores-section {
+                margin-top: 30px;
+                padding-top: 20px;
+            }
+        }
+
+        /* Grid de Aulas de Desafio */
+        .challenges-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            margin: 20px auto 30px auto;
+            width: 100%;
+            max-width: 560px;
+        }
+
+        .challenge-btn {
+            flex: 0 0 calc(50% - 6px);
+            max-width: calc(50% - 6px);
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 12px;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            box-sizing: border-box;
+            width: 100%;
+        }
+
+        .challenge-btn:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .challenge-btn.active {
+            background: rgba(255, 82, 82, 0.06);
+            border-color: #ff5252;
+            box-shadow: 0 0 15px rgba(255, 82, 82, 0.2);
+        }
+
+        .challenge-btn-title {
+            font-size: 11px;
+            font-weight: 800;
+            color: #ffffff;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            text-align: center;
+            width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .challenge-btn-thumb-container {
+            width: 100%;
+            aspect-ratio: 16/9;
+            border-radius: 6px;
+            overflow: hidden;
+            position: relative;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: #000;
+        }
+
+        .challenge-btn-thumb {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .challenge-btn:hover .challenge-btn-thumb {
+            transform: scale(1.05);
+        }
+
+        /* Animação para o card expansivo */
+        .challenge-card.active-viewer {
+            animation: slideDownChallenge 0.4s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        @keyframes slideDownChallenge {
+            from {
+                opacity: 0;
+                transform: translateY(-10px) scale(0.98);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="content">
+
+        <div class="challenge-header">
+            <h1 class="challenge-title">Desafio Sincronia</h1>
+            <h2 class="challenge-subtitle">Toque e cante ao mesmo tempo fácil</h2>
+            <p class="challenge-text-minor">um desafio para melhorar sua coordenação motora e encaixe de voz</p>
+        </div>
+
+        <div class="challenges-grid" id="challengesGrid"></div>
+        <div class="challenge-card active-viewer" id="activeChallengeViewer" style="display: none;"></div>
+
+        <!-- Seção de Apresentações de Colegas -->
+        <div class="colaboradores-section">
+            <h3 class="section-title">Apresentações dos Colegas</h3>
+            <div class="desafios-tabs" id="colegasTabs">
+                <button class="tab-btn active" onclick="trocarAbaColegas('1')">Desafio 1</button>
+                <button class="tab-btn" onclick="trocarAbaColegas('2')">Desafio 2</button>
+                <button class="tab-btn" onclick="trocarAbaColegas('3')">Desafio 3</button>
+                <button class="tab-btn" onclick="trocarAbaColegas('4')">Desafio 4</button>
+            </div>
+            
+            <div class="carousel-wrapper">
+                <button class="carousel-nav-btn prev" onclick="slideAnterior()">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="15 18 9 12 15 6"></polyline>
+                    </svg>
+                </button>
+                <div class="carousel-track-container">
+                    <div id="colegas-track" class="carousel-track">
+                        <!-- Carrossel de Alunos gerado dinamicamente -->
+                    </div>
+                </div>
+                <button class="carousel-nav-btn next" onclick="slideProximo()">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="9 18 15 12 9 6"></polyline>
+                    </svg>
+                </button>
+            </div>
+            <div id="colegas-dots" class="carousel-dots">
+                <!-- Indicadores de slide gerados dinamicamente -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dados de todos os desafios e suas respectivas cifras (em formato de array para manter a ordem exata)
+        const dadosDesafios = [
+            {
+                id: "1",
+                titulo: "Desafio 1",
+                videoId: "f7sBHkT1ebE",
+                cifras: [
+                    { texto: "baixar cifra", link: "https://drive.google.com/file/d/1BA4Rfl9DMN3Jh9FBSZ4x9YlJ1Hgr6p8l/view?usp=drive_link" }
+                ]
+            },
+            {
+                id: "2-3",
+                titulo: "Desafio 2 e 3",
+                videoId: "YmGDcOOscyc",
+                cifras: [
+                    { texto: "Cifra Desafio 2", link: "https://drive.google.com/file/d/1jG6QzaSjIsvLTF6k2IH3Taccl69V25GR/view?usp=drive_link" },
+                    { texto: "Cifra Desafio 3", link: "https://drive.google.com/file/d/1YL9O9pSQI-RQWRSEZt7WYVpWaSF5S6FN/view?usp=drive_link" }
+                ]
+            },
+            {
+                id: "4",
+                titulo: "Desafio 4",
+                videoId: "_XcTVvBlz_I",
+                cifras: [
+                    { texto: "Cifra Desafio 4", link: "https://drive.google.com/file/d/12m0-1QvhzZsEeUxydd5dFuAtEZBcidh6/view?usp=drive_link" }
+                ]
+            }
+        ];
+
+        // Apresentações dos alunos organizadas por desafio
+        const colegasPorDesafio = {
+            "1": [
+                { nome: "Fátima", local: "Camaragibe - Pernambuco", videoId: "W6_pm6q79bw" },
+                { nome: "Geni", local: "Goiás", videoId: "bo0EowNe4hU" },
+                { nome: "Carlos", local: "Foz do Iguaçu - Paraná", videoId: "lxX8IGwdQ4g" },
+                { nome: "Nina", local: "Araxá - Minas Gerais", videoId: "mE6sYgbEP2Y" },
+                { nome: "Gracie", local: "São Paulo", videoId: "bXnIngn6_V4" },
+                { nome: "Fátima (Versão 1)", local: "Camaragibe - Pernambuco", videoId: "J-x5eJylbc4" },
+                { nome: "Clerionise", local: "Monte Carmelo - MG", videoId: "rSEX_GAqN7U" }
+            ],
+            "2": [
+                { nome: "Fátima", local: "Camaragibe - Pernambuco", videoId: "oBG-2805L-A" },
+                { nome: "Clerionise", local: "Monte Carmelo - MG", videoId: "ir4BnAdoeLE" },
+                { nome: "Geni", local: "Goiás", videoId: "ohgCAsEyfaU" },
+                { nome: "Sidnei", local: "São Paulo", videoId: "N0noatCDR08" }
+            ],
+            "3": [
+                { nome: "Carlos", local: "Foz do Iguaçu - Paraná", videoId: "R2z1_qUM37I" },
+                { nome: "Amélia", local: "São Paulo", videoId: "Fe2CUKkFbNM" },
+                { nome: "Fátima", local: "Camaragibe - Pernambuco", videoId: "tHI-BKVFl30" },
+                { nome: "Geni", local: "Goiás", videoId: "YXB4XZ3NjKU" },
+                { nome: "Sidnei", local: "São Paulo", videoId: "2E9QvUL-Bs4" }
+            ],
+            "4": [
+                { nome: "Carlos", local: "Foz do Iguaçu - Paraná", videoId: "-b2bZYg8YI0" },
+                { nome: "Fátima", local: "Camaragibe - Pernambuco", videoId: "_cAlh8gZVho" }
+            ]
+        };
+
+        let abaColegasAtiva = "1";
+        let slideAtual = 0;
+        let desafioAtivoId = null;
+
+        // Renderiza o grid de botões
+        function renderGridButtons() {
+            const grid = document.getElementById('challengesGrid');
+            grid.innerHTML = '';
+            
+            dadosDesafios.forEach(desafio => {
+                const id = desafio.id;
+                const btn = document.createElement('div');
+                btn.className = `challenge-btn ${desafioAtivoId === id ? 'active' : ''}`;
+                btn.onclick = () => alternarDesafio(id);
+                
+                btn.innerHTML = `
+                    <span class="challenge-btn-title">${desafio.titulo}</span>
+                    <div class="challenge-btn-thumb-container">
+                        <img class="challenge-btn-thumb" src="https://img.youtube.com/vi/${desafio.videoId}/mqdefault.jpg" alt="${desafio.titulo}">
+                    </div>
+                `;
+                grid.appendChild(btn);
+            });
+        }
+
+        // Gerencia a abertura/fechamento das aulas
+        function alternarDesafio(id) {
+            const viewer = document.getElementById('activeChallengeViewer');
+            
+            if (desafioAtivoId === id) {
+                // Toggle off: Fecha o atual
+                viewer.style.display = 'none';
+                viewer.innerHTML = '';
+                desafioAtivoId = null;
+            } else {
+                // Toggle on: Abre o novo
+                viewer.style.display = 'none'; // Reseta animação
+                
+                desafioAtivoId = id;
+                const desafio = dadosDesafios.find(d => d.id === id);
+                
+                let cifrasHtml = desafio.cifras.map(cifra => `
+                    <a href="${cifra.link}" target="_blank" class="btn-download">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; vertical-align: middle;">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="7 10 12 15 17 10"></polyline>
+                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                        </svg>
+                        ${cifra.texto}
+                    </a>
+                `).join('');
+
+                viewer.innerHTML = `
+                    <h3 class="video-label" style="margin-bottom: 0;">${desafio.titulo}</h3>
+                    <div class="video-wrapper-outer">
+                        <div class="video-wrapper" data-src="https://www.youtube.com/embed/${desafio.videoId}" onclick="loadVideo(this)">
+                            <img alt="${desafio.titulo}" src="https://img.youtube.com/vi/${desafio.videoId}/hqdefault.jpg">
+                            <div class="play-button"></div>
+                        </div>
+                    </div>
+                    <div class="download-btn-container" style="margin-top: 10px;">
+                        ${cifrasHtml}
+                    </div>
+                `;
+                
+                // Força reflow para ativar animação CSS
+                void viewer.offsetWidth;
+                viewer.style.display = 'flex';
+                
+                // Rola suavemente para focar na aula (especialmente mobile)
+                if (window.innerWidth <= 600) {
+                    setTimeout(() => {
+                        viewer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    }, 100);
+                }
+            }
+            
+            // Atualiza classe ativa no grid de botões
+            document.querySelectorAll('.challenge-btn').forEach((btn, index) => {
+                const idBtn = dadosDesafios[index].id;
+                btn.classList.toggle('active', idBtn === desafioAtivoId);
+            });
+        }
+
+        // Alterna a aba de Desafio nos Colegas
+        function trocarAbaColegas(desafioId) {
+            pararVideosAtivos();
+            abaColegasAtiva = desafioId;
+            slideAtual = 0;
+
+            const tabs = document.querySelectorAll('#colegasTabs .tab-btn');
+            tabs.forEach(tab => {
+                const clickAttr = tab.getAttribute('onclick') || '';
+                tab.classList.toggle('active', clickAttr.includes(`'${desafioId}'`));
+            });
+
+            renderColegasCarousel();
+        }
+
+        function getColegasAtuais() {
+            return colegasPorDesafio[abaColegasAtiva] || [];
+        }
+
+        // Funções do Carrossel de Colegas
+        function renderColegasCarousel() {
+            const track = document.getElementById('colegas-track');
+            const dotsContainer = document.getElementById('colegas-dots');
+            track.innerHTML = '';
+            dotsContainer.innerHTML = '';
+
+            const alunos = getColegasAtuais();
+
+            alunos.forEach((aluno, index) => {
+                const slide = document.createElement('div');
+                slide.className = 'carousel-slide';
+                slide.innerHTML = `
+                    <div class="slide-card">
+                        <div class="slide-header">
+                            <div class="student-info">
+                                <span class="student-name">${aluno.nome}</span>
+                                <div class="student-location">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" style="display:inline-block; vertical-align:middle;">
+                                        <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+                                    </svg>
+                                    ${aluno.local}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="video-wrapper-outer">
+                            <div class="video-wrapper" data-src="https://www.youtube.com/embed/${aluno.videoId}" onclick="loadVideo(this)">
+                                <img alt="Apresentação de ${aluno.nome}" src="https://img.youtube.com/vi/${aluno.videoId}/hqdefault.jpg">
+                                <div class="play-button"></div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                track.appendChild(slide);
+
+                const dot = document.createElement('button');
+                dot.className = `carousel-dot ${index === 0 ? 'active' : ''}`;
+                dot.onclick = () => irParaSlide(index);
+                dotsContainer.appendChild(dot);
+            });
+
+            track.style.transform = `translateX(0%)`;
+        }
+
+        function pararVideosAtivos() {
+            const wrappers = document.querySelectorAll('#colegas-track .video-wrapper');
+            const alunos = getColegasAtuais();
+            wrappers.forEach((wrapper, idx) => {
+                const iframe = wrapper.querySelector('iframe');
+                if (iframe && alunos[idx]) {
+                    const videoId = alunos[idx].videoId;
+                    const nome = alunos[idx].nome;
+                    wrapper.innerHTML = `
+                        <img alt="Apresentação de ${nome}" src="https://img.youtube.com/vi/${videoId}/hqdefault.jpg">
+                        <div class="play-button"></div>
+                    `;
+                }
+            });
+        }
+
+        function irParaSlide(index) {
+            const track = document.getElementById('colegas-track');
+            const dots = document.querySelectorAll('.carousel-dot');
+            const totalSlides = getColegasAtuais().length;
+            
+            if (totalSlides === 0) return;
+            if (index < 0) index = totalSlides - 1;
+            if (index >= totalSlides) index = 0;
+            
+            pararVideosAtivos();
+            
+            slideAtual = index;
+            track.style.transform = `translateX(-${slideAtual * 100}%)`;
+            
+            dots.forEach((dot, idx) => {
+                dot.classList.toggle('active', idx === slideAtual);
+            });
+        }
+
+        function slideAnterior() {
+            irParaSlide(slideAtual - 1);
+        }
+
+        function slideProximo() {
+            irParaSlide(slideAtual + 1);
+        }
+
+        function loadVideo(element) {
+            const src = element.getAttribute('data-src');
+            element.innerHTML = `<iframe src="${src}?autoplay=1&rel=0&showinfo=0&iv_load_policy=3&modestbranding=1" frameborder="0" allowfullscreen></iframe>`;
+        }
+
+        function voltarPaginaGeral() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const from = urlParams.get('from');
+            window.location.href = from === 'geral2' ? 'fechado_geral2.html' : 'fechado_geral_protegido_site.html';
+        }
+
+        // Inicializa o carrossel quando carregar
+        window.addEventListener('DOMContentLoaded', () => {
+            renderGridButtons();
+            renderColegasCarousel();
+        });
+    </script>
+
+    <!-- Barra de Navegação Inferior Fixa (Unificada) -->
+    <nav class="bottom-nav">
+      <div class="bottom-nav-inner">
+        <!-- 1. Início -->
+        <button type="button" class="nav-tab" id="btnNavInicio" onclick="window.location.href='fechado_geral_protegido_site.html'">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+            <polyline points="9 22 9 12 15 12 15 22"></polyline>
+          </svg>
+          <span class="nav-tab-label">Início</span>
+        </button>
+
+        <!-- 2. Escada 5D -->
+        <button type="button" class="nav-tab" id="btnNavCurso" onclick="window.location.href='fechado_geral_protegido_site.html?tab=curso'">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M19 3v4h-4v4h-4v4H7v4H3v2h18V3z"></path>
+          </svg>
+          <span class="nav-tab-label">Escada 5D</span>
+        </button>
+
+        <!-- 3. Músicas -->
+        <button type="button" class="nav-tab" id="btnNavMusicas" onclick="window.location.href='site_aulas/index.html'">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M9 18V5l12-2v13"></path>
+            <circle cx="6" cy="18" r="3"></circle>
+            <circle cx="18" cy="16" r="3"></circle>
+          </svg>
+          <span class="nav-tab-label">Músicas</span>
+        </button>
+
+        <!-- 4. Desafios (Ativo) -->
+        <button type="button" class="nav-tab active" id="btnNavDesafios" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <circle cx="12" cy="12" r="6"></circle>
+            <circle cx="12" cy="12" r="2"></circle>
+          </svg>
+          <span class="nav-tab-label">Desafios</span>
+        </button>
+
+        <!-- 5. Parede da Vitória -->
+        <button type="button" class="nav-tab" id="btnNavVitoria" onclick="window.location.href='parede_da_vitoria/aluno.html'">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+            <path d="M4 22h16"></path>
+            <path d="M10 14.66V17c0 .55-.45 1-1 1H7c-.55 0-1-.45-1-1v-2.34"></path>
+            <path d="M14 14.66V17c0 .55.45 1 1 1h2c.55 0 1-.45 1-1v-2.34"></path>
+            <path d="M18 2H6v7a6 6 0 0 0 12 0V2z"></path>
+          </svg>
+          <span class="nav-tab-label">Vitória</span>
+        </button>
+
+        <!-- 6. Outros -->
+        <button type="button" class="nav-tab" id="btnNavOutros" onclick="openModal('modalOutrosMenu')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="12" r="1.5"></circle>
+            <circle cx="19" cy="12" r="1.5"></circle>
+            <circle cx="5" cy="12" r="1.5"></circle>
+          </svg>
+          <span class="nav-tab-label">Outros</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Modal Menu Suspenso -->
+    <div id="modalOutrosMenu" class="modal-backdrop" onclick="fecharModalPorFora(event, 'modalOutrosMenu')">
+      <div class="modal-sheet">
+        <div class="modal-handle-bar"></div>
+        <div class="modal-header-row">
+          <h3 class="modal-title">Outros Recursos</h3>
+          <button type="button" class="modal-close-btn" onclick="closeModal('modalOutrosMenu')">✕</button>
+        </div>
+
+        <div class="menu-list">
+          <div class="menu-item" onclick="closeModal('modalOutrosMenu'); openModal('horarios');">
+            <div class="menu-item-left">
+              <div class="menu-item-icon" style="background: rgba(239, 68, 68, 0.15); color: #ef4444;">🎥</div>
+              <span class="menu-item-title">Horários das Videochamadas</span>
+            </div>
+            <span class="menu-item-arrow">➔</span>
+          </div>
+
+          <div class="menu-item" onclick="closeModal('modalOutrosMenu'); openModal('modalGravação');">
+            <div class="menu-item-left">
+              <div class="menu-item-icon" style="background: rgba(16, 185, 129, 0.15); color: #10b981;">📱</div>
+              <span class="menu-item-title">Instruções para Envio de Gravação</span>
+            </div>
+            <span class="menu-item-arrow">➔</span>
+          </div>
+
+          <div class="menu-item" onclick="window.location.href='https://youtube.com/playlist?list=PLQFrIFIh3VvJlQEkcsDMzPn50rOdQYh89&si=gnL5iG7nADlvIUX9'">
+            <div class="menu-item-left">
+              <div class="menu-item-icon" style="background: rgba(239, 68, 68, 0.15); color: #ef4444;">📺</div>
+              <span class="menu-item-title">Gravações das Videochamadas no YouTube</span>
+            </div>
+            <span class="menu-item-arrow">➔</span>
+          </div>
+        </div>
+
+        <!-- Bloco Geral: Nome do Aluno + Botão Deslogar -->
+        <div class="user-session-bar">
+          <div class="user-session-name">
+            <span id="profileStudentName">Aluno Escada 5D</span>
+          </div>
+          <button type="button" class="user-session-logout-btn" onclick="logout()">
+            <span>Deslogar</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Horários Videochamadas -->
+    <div id="horarios" class="modal-backdrop" onclick="fecharModalPorFora(event, 'horarios')">
+      <div class="modal-sheet">
+        <div class="modal-handle-bar"></div>
+        <div class="modal-header-row">
+          <h3 class="modal-title">🎥 Horários das Videochamadas</h3>
+          <button type="button" class="modal-close-btn" onclick="closeModal('horarios')">✕</button>
+        </div>
+        <div style="background: linear-gradient(135deg, rgba(239, 68, 68, 0.15) 0%, rgba(245, 158, 11, 0.15) 100%); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 16px; padding: 20px; text-align: center; margin-bottom: 20px;">
+          <div style="font-size: 1.15rem; font-weight: 800; color: #ffffff; margin-bottom: 6px;">Segunda a Sexta-feira</div>
+          <div style="font-size: 2rem; font-weight: 800; color: #f59e0b;">20h (Horário de Brasília)</div>
+          <p style="font-size: 0.85rem; color: #cbd5e1; margin-top: 8px;">Acesso ao link enviado diretamente no grupo VIP de alunos.</p>
+        </div>
+        <button type="button" class="btn-primary" onclick="closeModal('horarios')">Entendido</button>
+      </div>
+    </div>
+
+    <!-- Modal Envio de Gravação -->
+    <div id="modalGravação" class="modal-backdrop" onclick="fecharModalPorFora(event, 'modalGravação')">
+      <div class="modal-sheet">
+        <div class="modal-handle-bar"></div>
+        <div class="modal-header-row">
+          <h3 class="modal-title">📱 Envio de Gravação</h3>
+          <button type="button" class="modal-close-btn" onclick="closeModal('modalGravação')">✕</button>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px;">
+          <div class="score-rule-item">
+            <div class="score-rule-icon">📹</div>
+            <div class="score-rule-content">
+              <h5>Análise Semanal</h5>
+              <p>Você pode mandar seu vídeo ou áudio para o professor analisar uma vez por semana.</p>
+            </div>
+          </div>
+          <div class="score-rule-item">
+            <div class="score-rule-icon">🎵</div>
+            <div class="score-rule-content">
+              <h5>Até 2 Gravações por Dia</h5>
+              <p>No seu dia de envio você pode mandar no máximo 2 gravações.</p>
+            </div>
+          </div>
+          <div class="score-rule-item">
+            <div class="score-rule-icon">📅</div>
+            <div class="score-rule-content">
+              <h5>Escolha seu Dia Fixo</h5>
+              <p>Escolha qual o melhor dia para você de domingo a quinta-feira.</p>
+            </div>
+          </div>
+        </div>
+        <button type="button" class="btn-primary" onclick="closeModal('modalGravação')">Fechar</button>
+      </div>
+    </div>
+
+    <script>
+      function openModal(id) {
+        const modal = document.getElementById(id);
+        if (modal) {
+          modal.classList.add('open', 'active');
+          document.body.style.overflow = 'hidden';
+        }
+      }
+
+      function closeModal(id) {
+        const modal = document.getElementById(id);
+        if (modal) {
+          modal.classList.remove('open', 'active');
+          document.body.style.overflow = '';
+        }
+      }
+
+      function fecharModalPorFora(e, id) {
+        if (e.target && e.target.id === id) {
+          closeModal(id);
+        }
+      }
+
+      function logout() {
+        if (confirm('Deseja realmente sair da sua conta?')) {
+          try {
+            localStorage.removeItem('vd40_cached_student');
+            localStorage.removeItem('vd40_student_name');
+          } catch (e) {}
+          window.location.href = 'fechado_geral_protegido.html?logout=1';
+        }
+      }
+
+      // Carregar nome do aluno salvo se houver
+      document.addEventListener('DOMContentLoaded', () => {
+        try {
+          const savedName = localStorage.getItem('vd40_student_name');
+          if (savedName) {
+            const el = document.getElementById('profileStudentName');
+            if (el) el.textContent = savedName;
+          }
+        } catch (e) {}
+      });
+    </script>
+</body>
+</html>
